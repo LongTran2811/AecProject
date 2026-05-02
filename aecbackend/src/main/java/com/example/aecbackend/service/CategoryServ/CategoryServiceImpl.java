@@ -1,12 +1,12 @@
-package com.example.aecbackend.service;
+package com.example.aecbackend.service.CategoryServ;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
 
-import com.example.aecbackend.dto.CategoryRequestDTO;
-import com.example.aecbackend.dto.CategoryResponseDTO;
+import com.example.aecbackend.dto.CategoryDTO.CategoryRequestDTO;
+import com.example.aecbackend.dto.CategoryDTO.CategoryResponseDTO;
 import com.example.aecbackend.entity.Category;
 import com.example.aecbackend.mapper.CategoryMapper;
 import com.example.aecbackend.repository.CategoryRepository;
@@ -25,7 +25,7 @@ public class CategoryServiceImpl implements CategoryService {
     @Override
     public List<CategoryResponseDTO> getAll() {
         List<Category> categories = repository.findAll();
-        return mapper.toResponseDTOs(categories);
+        return mapper.toResponseDTOs(categories.stream().filter(c -> c.getDeletedAt() == null).toList());
     }
 
     @Override
@@ -48,8 +48,8 @@ public class CategoryServiceImpl implements CategoryService {
         Category category = repository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy danh mục có ID: " + id));
         mapper.updateEntityFromDTO(dto, category);
-        category.setUpdateAt(LocalDateTime.now());
-        category.setUpdateBy(updatedBy);
+        category.setUpdatedAt(LocalDateTime.now());
+        category.setUpdatedBy(updatedBy);
         return mapper.toResponseDTO(repository.save(category));
     }
 
@@ -58,7 +58,20 @@ public class CategoryServiceImpl implements CategoryService {
         Category category = repository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy danh mục có ID: " + id));
         category.setDeletedAt(LocalDateTime.now());
-        category.setDeleteBy(deletedBy);
+        category.setDeletedBy(deletedBy);
         repository.save(category); // Soft delete
     }
+
+    @Override
+    public void softDeleteMultiple(List<Integer> ids, String deletedBy) {
+        List<Category> categories = repository.findAllById(ids);
+    LocalDateTime now = LocalDateTime.now();
+
+    for (Category category : categories) {
+        category.setDeletedAt(now);
+        category.setDeletedBy("unknown"); // Hoặc lấy từ JWT nếu có
+    }
+
+    repository.saveAll(categories);
+}
 }

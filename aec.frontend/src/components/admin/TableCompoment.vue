@@ -1,44 +1,35 @@
 <script lang="ts" setup>
-import { ref, unref, reactive } from 'vue'
+import { ref, unref, reactive, onMounted } from 'vue'
 import { Search, CirclePlus, Delete, MoreFilled, Edit } from '@element-plus/icons-vue'
 import { ElNotification, ElMessageBox } from 'element-plus'
 import { useRouter } from 'vue-router'
+import { useCategoryStore } from '@/stores/category'
+import { storeToRefs } from 'pinia'
 
 const router = useRouter()
 const input2 = ref('')
+const categoryStore = useCategoryStore()
+const { categories, isLoading } = storeToRefs(categoryStore)
+const { getList } = categoryStore
 
-interface User {
-  date: string
-  name: string
-  address: string
-}
-const tableData: User[] = [
-  {
-    date: '2016-05-04',
-    name: 'Aleyna Kutzner',
-    address: 'Lohrbergstr. 86c, Süd Lilli, Saarland',
-  },
-  {
-    date: '2016-05-03',
-    name: 'Helen Jacobi',
-    address: '760 A Street, South Frankfield, Illinois',
-  },
-  {
-    date: '2016-05-02',
-    name: 'Brandon Deckert',
-    address: 'Arnold-Ohletz-Str. 41a, Alt Malinascheid, Thüringen',
-  },
-  {
-    date: '2016-05-01',
-    name: 'Margie Smith',
-    address: '23618 Windsor Drive, West Ricardoview, Idaho',
-  },
-]
+onMounted(() => {
+  getList()
+})
 
 const handleEdit = (row) => {
   console.log('Sửa:', row)
   // Thực hiện logic sửa ở đây
 }
+const svg = `
+        <path class="path" d="
+          M 30 15
+          L 28 17
+          M 25.61 25.61
+          A 15 15, 0, 0, 1, 15 30
+          A 15 15, 0, 1, 1, 27.99 7.5
+          L 15 15
+        " style="stroke-width: 4px; fill: rgba(0, 0, 0, 0)"/>
+      `
 
 const emit = defineEmits<{
   (e: 'show-alert', payload: { type: string; title: string; description: string }): void
@@ -81,11 +72,14 @@ const onClickOutside = () => {
 
 // Handle Create
 const openForm = () => {
-  router.push('/form')
+  router.push('/admin/form')
 }
 </script>
 
 <template>
+  <div class="w-full text-left font-bold text-xl">
+      <h3>Danh mục sản phẩm</h3>
+    </div>
   <div class="w-full">
     <el-card class="">
       <div class="w-full justify-between items-center flex mb-4 px-2">
@@ -110,19 +104,22 @@ const openForm = () => {
         </div>
       </div>
       <div>
-        <el-table :data="tableData" style="min-width: 100%">
+        <el-table
+          v-loading="isLoading"
+          :element-loading-svg="svg"
+          element-loading-text="Đang tải dữ liệu..."
+          element-loading-svg-view-box="-10, -10, 50, 50"
+          :data="categories"
+          style="min-width: 100%"
+        >
           <el-table-column type="selection" width="55" />
-          <el-table-column label="Date" width="120">
-            <template #default="scope">{{ scope.row.date }}</template>
+          <el-table-column prop="id" label="ID" width="80" />
+          <el-table-column prop="title" label="Tên danh mục" />
+          <el-table-column label="Hình ảnh">
+            <template #default="scope">
+              <img :src="scope.row.image" alt="Ảnh" class="w-16 h-16 object-cover rounded border" />
+            </template>
           </el-table-column>
-          <el-table-column property="name" label="Name" width="120" />
-          <el-table-column
-            property="address"
-            label="use show-overflow-tooltip"
-            width="240"
-            show-overflow-tooltip
-          />
-          <el-table-column property="address" label="address" />
           <el-table-column fixed="right" label="Tác vụ" min-width="10">
             <template #default="scope">
               <el-popover placement="bottom-start" trigger="click">

@@ -22,22 +22,20 @@ public class Category {
 
     @Column(name = "image", nullable = false, columnDefinition = "TEXT")
     private String image;
-
+    @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
-    @Column(name = "createdBy", nullable = false, length = 20)
+    @Column(name = "created_by", nullable = false, length = 20)
     private String createdBy;
-
+    @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
-    @Column(name = "updatedBy", length = 20)
+    @Column(name = "updated_by", length = 20)
     private String updatedBy;
-
+    @Column(name = "deleted_at")
     private LocalDateTime deletedAt;
-
-    @Column(name = "deletedBy", length = 20)
+    @Column(name = "deleted_by", length = 20)
     private String deletedBy;
-
     // Constructors
     public Category() {}
 
@@ -95,19 +93,19 @@ public class Category {
         this.createdBy = createdBy;
     }
 
-    public LocalDateTime getUpdateAt() {
+    public LocalDateTime getUpdatedAt() {
         return updatedAt;
     }
 
-    public void setUpdateAt(LocalDateTime updatedAt) {
+    public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
     }
 
-    public String getUpdateBy() {
+    public String getUpdatedBy() {
         return updatedBy;
     }
 
-    public void setUpdateBy(String updatedBy) {
+    public void setUpdatedBy(String updatedBy) {
         this.updatedBy = updatedBy;
     }
 
@@ -119,11 +117,12 @@ public class Category {
         this.deletedAt = deletedAt;
     }
 
-    public String getDeleteBy() {
+    public String getDeletedBy() {
         return deletedBy;
     }
 
-    public void setDeleteBy(String deletedBy) {
+    public void setDeletedBy(String deletedBy) {
         this.deletedBy = deletedBy;
     }
+    
 }
